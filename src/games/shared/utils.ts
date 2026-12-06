@@ -1,3 +1,9 @@
+/** A random rgb() colour, used for the keycaps' hover tint. */
+export function randomRgb(): string {
+  const channel = () => Math.floor(Math.random() * 256)
+  return `rgb(${channel()},${channel()},${channel()})`
+}
+
 export function formatTime(seconds: number): string {
   const minutes = Math.floor(seconds / 60)
   const remainingSeconds = seconds % 60

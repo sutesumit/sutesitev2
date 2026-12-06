@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { MDXRemote } from 'next-mdx-remote/rsc';
+import remarkGfm from 'remark-gfm';
 import Link from 'next/link';
 import { MdOutlineRssFeed } from 'react-icons/md';
 import { FaSitemap } from 'react-icons/fa6';
@@ -10,6 +11,8 @@ import TrackView from '@/components/shared/TrackView';
 import ClapsCounter from '@/components/shared/ClapsCounter';
 import CopyLink from '@/components/shared/CopyLink';
 import DitherShader from '@/components/bloq/DitherShaderWrapper';
+import DeskKvm from '@/components/bloq/DeskKvmWrapper';
+import DeskZoom from '@/components/bloq/DeskZoomWrapper';
 import DryKeysQuest from '@/components/bloq/DryKeysQuestWrapper';
 import { LatestUpdates } from '@/components/home/LatestUpdates';
 import MarathiClock from '@/components/bloq/MarathiClockWrapper';
@@ -77,7 +80,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
       <TrackView type="bloq" identifier={slug} />
       <BloqCard post={post} variant="detail" className="sticky backdrop-blur-3xl top-10 z-10" />
       <div className="px-4">
-        <MDXRemote source={post.content} components={{ ...MDXComponents, BloqLookupCard, DryKeysQuest, SeedingPlant, DitherShader, SeedingPlantASCII, MarathiClock, SeedingPlantWrapped, LatestUpdates, ClapsCounter, ViewCounter: BloqViewCounter, Link, MdOutlineRssFeed, FaSitemap, FaTelegram, CopyLink, ContributionHeatmap }} />
+        <MDXRemote source={post.content} options={{ mdxOptions: { remarkPlugins: [remarkGfm] } }} components={{ ...MDXComponents, BloqLookupCard, DeskKvm, DeskZoom, DryKeysQuest, SeedingPlant, DitherShader, SeedingPlantASCII, MarathiClock, SeedingPlantWrapped, LatestUpdates, ClapsCounter, ViewCounter: BloqViewCounter, Link, MdOutlineRssFeed, FaSitemap, FaTelegram, CopyLink, ContributionHeatmap }} />
       </div>
       <div className="px-4">
         <RelatedPosts posts={relatedPosts} />

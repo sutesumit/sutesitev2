@@ -105,6 +105,34 @@
   }
 }
 
+/* The ASCII figures' palette (src/games/shared/ascii), as RGB channels so Tailwind's opacity modifiers work. */
+@layer base {
+  :root {
+    --ascii-desk: 203 213 225;
+    --ascii-device: 51 65 85;
+    --ascii-window: 148 163 184;
+    --ascii-mat: 148 163 184;
+    --ascii-label: 100 116 139;
+    --ascii-power: 248 113 113;
+    --ascii-live: 14 165 233;
+    --ascii-live-strong: 2 132 199;
+    --ascii-warn: 245 158 11;
+    --ascii-placeholder: 241 245 249;
+  }
+  .dark {
+    --ascii-desk: 51 65 85;
+    --ascii-device: 203 213 225;
+    --ascii-window: 100 116 139;
+    --ascii-mat: 71 85 105;
+    --ascii-label: 148 163 184;
+    --ascii-power: 248 113 113;
+    --ascii-live: 56 189 248;
+    --ascii-live-strong: 56 189 248;
+    --ascii-warn: 251 191 36;
+    --ascii-placeholder: 30 41 59;
+  }
+}
+
 @layer utilities {
 
 }

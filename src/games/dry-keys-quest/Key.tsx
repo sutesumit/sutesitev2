@@ -1,6 +1,8 @@
 'use client'
 import React, { useState } from "react";
 import { motion as m } from "framer-motion";
+import { BracketLabel } from "@/games/shared/BracketLabel";
+import { randomRgb } from "@/games/shared/utils";
 
 const dropVariants = {
   initial: {
@@ -42,29 +44,12 @@ export const Key = ({ label, handleKeyClick, isClicked, isCorrect, onMouseEnter,
     
     const handleMouseEnter = () => {
         if (onMouseEnter) onMouseEnter();
-        const r = Math.floor(Math.random() * 256);
-        const g = Math.floor(Math.random() * 256);
-        const b = Math.floor(Math.random() * 256);
-        setHoverColor(`rgb(${r},${g},${b})`);
+        setHoverColor(randomRgb());
     };
 
     const handleMouseLeave = () => {
         if (onMouseLeave) onMouseLeave();
         setHoverColor('');
-    };
-
-    const renderLabel = () => {
-        if (label.startsWith('[') && label.endsWith(']')) {
-            const inner = label.slice(1, -1);
-            return (
-                <>
-                    <span className="opacity-30">[</span>
-                    {inner}
-                    <span className="opacity-30">]</span>
-                </>
-            );
-        }
-        return label;
     };
 
     return (
@@ -80,7 +65,7 @@ export const Key = ({ label, handleKeyClick, isClicked, isCorrect, onMouseEnter,
             style={{ color: isClicked ? '' : hoverColor }}
             className={`inline-block cursor-pointer relative z-10 ${isClicked ? 'font-bold' : ''}`}
         >
-            {renderLabel()}
+            <BracketLabel label={label} />
         </m.div>
     );
 };

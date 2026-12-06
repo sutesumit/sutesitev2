@@ -56,6 +56,18 @@ export default {
   			border: 'hsl(var(--border))',
   			input: 'hsl(var(--input))',
   			ring: 'hsl(var(--ring))',
+  			ascii: {
+  				desk: 'rgb(var(--ascii-desk) / <alpha-value>)',
+  				device: 'rgb(var(--ascii-device) / <alpha-value>)',
+  				window: 'rgb(var(--ascii-window) / <alpha-value>)',
+  				mat: 'rgb(var(--ascii-mat) / <alpha-value>)',
+  				label: 'rgb(var(--ascii-label) / <alpha-value>)',
+  				power: 'rgb(var(--ascii-power) / <alpha-value>)',
+  				live: 'rgb(var(--ascii-live) / <alpha-value>)',
+  				'live-strong': 'rgb(var(--ascii-live-strong) / <alpha-value>)',
+  				warn: 'rgb(var(--ascii-warn) / <alpha-value>)',
+  				placeholder: 'rgb(var(--ascii-placeholder) / <alpha-value>)'
+  			},
   			chart: {
   				'1': 'hsl(var(--chart-1))',
   				'2': 'hsl(var(--chart-2))',
