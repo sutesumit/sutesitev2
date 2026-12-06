@@ -132,7 +132,7 @@ src/
 ### MDX Content
 
 - Blog posts stored in `src/content/bloqs/`
-- Directory structure: `src/content/bloqs/YYYY/post-slug/`
+- Directory structure: `src/content/bloqs/YYYY/MM/YYYY-MM-DD-post-slug/index.mdx`
 - Required frontmatter: `title`, `publishedAt`, `summary`
 - Optional: `tags`, `category`, `authors`, `image`, `draft`, `featured`, `status`
 
