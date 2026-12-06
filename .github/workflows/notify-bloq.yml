@@ -26,7 +26,6 @@ jobs:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           BROADCAST_URL: https://www.sumitsute.com/api/telegram/broadcast
           EVENT_NAME: ${{ github.event_name }}
-          PUSH_BEFORE: ${{ github.event.before }}
           MANUAL_BLOQ: ${{ inputs.bloq }}
         run: |
           set -euo pipefail
@@ -92,20 +91,8 @@ jobs:
             exit 0
           fi
 
-          # Compare the whole push, not just its last commit. The shallow clone may
-          # not hold the push's "before" commit, so fetch that one commit. A new
-          # branch has an all-zero "before"; fall back to the parent commit then.
-          BASE="$PUSH_BEFORE"
-          if [ -n "$BASE" ] && [ "$BASE" != "0000000000000000000000000000000000000000" ] && ! git cat-file -e "$BASE^{commit}" 2>/dev/null; then
-            git fetch --quiet --depth=1 origin "$BASE" || true
-          fi
-          if [ -z "$BASE" ] || [ "$BASE" = "0000000000000000000000000000000000000000" ] || ! git cat-file -e "$BASE^{commit}" 2>/dev/null; then
-            BASE="HEAD^"
-          fi
-          echo "Comparing $BASE..HEAD"
-
           # Process newly added files
-          NEW_BLOQS=$(git diff --name-only --diff-filter=A "$BASE" HEAD -- 'src/content/bloqs/**/index.mdx')
+          NEW_BLOQS=$(git diff --name-only --diff-filter=A HEAD^ HEAD -- 'src/content/bloqs/**/index.mdx')
 
           for bloq in $NEW_BLOQS; do
             DRAFT=$(grep '^draft:' "$bloq" | head -1 | sed 's/draft: *//')
@@ -117,11 +104,11 @@ jobs:
           done
 
           # Process modified files where draft changed from true to false
-          MODIFIED_BLOQS=$(git diff --name-only --diff-filter=M "$BASE" HEAD -- 'src/content/bloqs/**/index.mdx')
+          MODIFIED_BLOQS=$(git diff --name-only --diff-filter=M HEAD^ HEAD -- 'src/content/bloqs/**/index.mdx')
 
           for bloq in $MODIFIED_BLOQS; do
-            if git diff "$BASE" HEAD -- "$bloq" | grep -q '^-draft: *true' && \
-               git diff "$BASE" HEAD -- "$bloq" | grep -q '^+draft: *false'; then
+            if git diff HEAD^ HEAD -- "$bloq" | grep -q '^-draft: *true' && \
+               git diff HEAD^ HEAD -- "$bloq" | grep -q '^+draft: *false'; then
               send_notification "$bloq" "published"
             fi
           done
