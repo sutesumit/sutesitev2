@@ -1,0 +1,191 @@
+---
+title: "Your Monitors Might Already Be the KVM"
+publishedAt: "2026-12-05"
+summary: "My monitors were already the KVM I needed all along: a DisplayPort daisy chain and a DDC/CI hotkey switch the screens between two laptops, and Mouse Without Borders carries mouse and keyboard over the network. The keyboard's Bluetooth slots are the fallback."
+slug: "monitors-as-kvm"
+tags:
+  - experiments
+  - reflections
+  - hardware
+  - kvm
+  - windows
+authors:
+  - Sumit Sute
+category: "Engineering"
+draft: false
+featured: false
+---
+
+> "I was comparison-shopping KVM switches before Pallavi shared how her monitor had been doing the job all along. Hers was the course-changing answer — I wish I'd asked for it before the expedition."
+
+## The question that should have started it
+
+A KVM switch — keyboard, video, mouse — is a box that lets one keyboard, one mouse, and one set of monitors serve several computers at once: flip it, and all of them follow you to the other machine. The need here is plain: two laptops share one desk, and the desk shouldn't have to grow a second keyboard, a second mouse, or a second pair of screens just to keep both machines useful.
+
+The need is also more current than it sounds. Agentic sessions run not only in multiple sessions but sometimes on multiple computers, and that allows you to run agents and switch your context between the running spaces when you need and wish to — for better time or task optimization across the projects you are involved in, as long as the switching doesn't create more mess than it intends to solve.
+
+I spent an evening building a KVM comparison. ₹48,000 for the [StarTech 129N](https://www.amazon.in/dp/B0C3MWLCYS) or the [AV Access iDock C20](https://www.amazon.in/dp/B0D3KPXRY4), the dual-host docks with EDID emulation. ₹31,000 for the [Anker 554](https://www.amazon.in/dp/B0C532J5JW) with the decent reviews. A ₹5,939 [UGREEN CM732](https://www.amazon.in/dp/B0CQP9H64B) with 3.6 stars made the shortlist, which tells you how far the evening had gone.
+
+It was Pallavi, my partner, who questioned the evening itself: the time spent browsing KVMs, the prices, the shortlist. She simply shared how she manages her multiple computers on a shared desk and screen: her monitor takes multiple inputs, and its inbuilt switch trigger moves between them. Her desk was the working example all evening, one question away, and the question came after the expedition.
+
+That exposed a loop I keep running: shop first, ask the person one desk away last. The shopping had asked which KVM was worth its price. The better question was how to switch inputs on my own monitors without moving the cables. Her answer was the game-changing one: it pointed the whole solution at hardware already sitting on the desk. I wish I had asked her earlier — it would have saved the expedition that took us nowhere.
+
+This post is the setup that came after that question. Both laptops stay plugged into the monitors — M1 and M2, right and left in the diagrams below — and the laptops get codes too: L1, my ASUS ROG Zephyrus G14, and L2, the Lenovo LOQ. M1 always shows L1. M2 rests on L2, and one hotkey on L1, `Ctrl+Shift+Alt+M`, hands M2 to L1 and back. The keyboard and mouse never move: they stay on L1, and Mouse Without Borders carries them across to L2 over Wi-Fi. Only the webcam and headset still change hands.
+
+<div className="py-4">
+  <DeskKvm />
+</div>
+
+---
+
+## The monitors are the KVM
+
+The monitors are [BenQ GW2485TC](https://www.benq.com/en-us/monitor/home/gw2485tc.html)s, ordinary 24-inch 1080p things, and the trick was already on the desk. For months, one USB-C cable from a laptop into the first monitor (M1) had run both screens, with a DisplayPort cable from M1 into the second monitor (M2) carrying the second picture. MST, if you want the name for it: Multi-Stream Transport, a DisplayPort feature that lets one cable carry multiple independent video streams. Switching laptops meant unplugging that USB-C cable and plugging it into the other one. I'd been using the chain for months before I spent an evening shopping for a KVM to replace it.
+
+<div className="py-4">
+  <DeskKvm variant="original" />
+</div>
+
+<div className="py-4">
+  <DeskZoom view="ports" variant="original" />
+</div>
+
+Both laptops, L1 (the [ASUS ROG Zephyrus G14](https://en.wikipedia.org/wiki/ASUS_ROG_Zephyrus_G14)) and L2 (the [Lenovo LOQ](https://www.lenovo.com/in/en/c/laptops/loq-laptops/)), output DisplayPort over their USB-C ports, so the desk now runs on three cables and none of them move. The ROG sits in M1's USB-C, and M1 passes its second picture along to M2. The LOQ sits in M2's USB-C. M2 sees both laptops, the ROG through the chain and the LOQ over USB-C, and shows whichever input it's set to. That's the whole switch: M2's input is the only thing on the desk that changes.
+
+M1 never switches. The chain runs one direction only: DP IN and DP OUT are different ports, so the LOQ can't reach M1. That's my one remaining complaint, and the reason one more cable is on the shopping list.
+
+<div className="py-4">
+  <DeskZoom view="ports" />
+</div>
+
+The ROG also charges from M1: 60 W goes up the same USB-C cable as its picture. The LOQ draws more than a monitor can deliver, so it keeps its own brick under the desk.
+
+<div className="py-4">
+  <DeskZoom view="usbC" />
+</div>
+
+## One hotkey, two NirSoft tools
+
+Monitors are more programmable than they look. The same cable that carries the picture can also carry commands, over a protocol called DDC/CI (Display Data Channel / Command Interface), and Windows can speak it. I'd never heard of it before this. What I wanted was input switching without the monitor buttons, and when I asked an AI assistant, it turned up [ControlMyMonitor](https://www.nirsoft.net/utils/control_my_monitor.html), a free NirSoft tool that does the talking. One of its commands is "set input", and each of the monitor's three inputs, USB-C, HDMI, DisplayPort, answers to a number. That's all a script has to send.
+
+ControlMyMonitor on its own is half a switch, and the ghost screen is the missing half. Switching the input does nothing to Windows: the ROG's DisplayPort connection to M2 stays up whatever M2 is showing, so after a hand-off the ROG still believes it has two monitors, and it keeps putting windows on the one now showing the LOQ's picture. They sit there, unreachable, until I switch back. So a second NirSoft tool joined the desk: [MultiMonitorTool](https://www.nirsoft.net/utils/multi_monitor_tool.html) turns monitors on and off from the Windows side. Between the two, ControlMyMonitor tells the monitor which laptop to listen to, and MultiMonitorTool tells Windows which monitors exist.
+
+<div className="py-4">
+  <DeskKvm variant="ghost" />
+</div>
+
+The wiring from hotkey to screen is short. The two exes and one small batch file sit in a folder on the ROG; a Start Menu shortcut points at the batch file — it lives in the Start Menu because Windows only honors shortcut keys on shortcuts in the Start Menu or on the Desktop. The key itself is yours to choose in the shortcut's Properties: Windows takes any key combined with at least two of Ctrl, Shift and Alt. I chose `Ctrl+Shift+Alt+M`: three modifiers, which nothing in daily use has claimed. Press the chord and the batch file runs: it addresses M2 by serial number, because both monitors share a model name and Windows numbers the displays differently on each laptop, and it reads M2's current input first to know which way to flip. On USB-C, each laptop keeps one external screen; on DisplayPort, the ROG takes both external screens and the LOQ falls back to its built-in panel.
+
+<div className="py-4">
+  <DeskZoom view="hotkeyFlow" />
+</div>
+
+Handing M2 over does two things, and taking it back reverses them:
+
+```text
+ the hand-off, both directions
+
+   hand M2 to the LOQ              take M2 back
+   ─────────────────────           ─────────────────────
+   1. switch M2's input            1. re-enable M2 in
+      to USB-C                        Windows
+   2. disable M2 on the ROG        2. give the link three
+      in Windows, so Windows          seconds to come up
+      moves its windows            3. switch M2's input
+      somewhere real                  to DisplayPort
+```
+
+That makes two scripts on the desk, each with its reason. The ROG's is the daily switch: the hotkey batch file above, doing both steps. The LOQ keeps an older input-flip script as an unbound backup — DDC only, no ghost-screen handling — which works from either laptop, since the commands reach M2 through the chain. And because of the disable step, all the switching lives on the ROG: with M2 turned off in the ROG's Windows, the ROG sends nothing down the chain, and the LOQ has no way to switch another machine's display back on.
+
+The fix is one-sided, though. The LOQ's link to M2 stays up too, so the LOQ keeps believing it has that monitor, and when the ROG takes both screens, the LOQ's windows can land on the hidden M2 just like the ROG's used to. I'm leaving that alone for now. It only matters when something I need ends up on the invisible screen, and handing M2 back returns those windows, in whatever order Windows chooses.
+
+## Mouse and keyboard cross over Wi-Fi
+
+The mouse was the awkward part. The Amazon Basics on the ROG is 2.4 GHz dongle-only, so it can't switch between machines on its own. For a day, the fix was two mice: a borrowed Logitech lived on the LOQ, one per laptop.
+
+Then, while writing this post, the loop ran one more time. I finally asked the obvious question: why not [Mouse Without Borders](https://aka.ms/mousewithoutborders)? It had been in the day-one plan and got dropped when the keyboard went Bluetooth. Both laptops sit on the same Wi-Fi, so trying it cost a few minutes. PowerToys on each machine, a security key pairing, and the mouse could finally cross laptops: the ROG's cursor slid into the LOQ's screens as if they were more monitors on the same desk.
+
+The keyboard crossed with it. MWB captures input on the "captain", the machine the devices are attached to, which here is the ROG, so the keyboard stays on the ROG too, its keystrokes following the cursor across. With MWB carrying both, the keyboard's own Bluetooth jump is redundant — and the sharing has perks a hardware KVM doesn't: the clipboard and files copy-paste from one computer to the other.
+
+One cost is real. The cursor on the far machine runs a beat behind the hand. MWB turns every mouse event into a network packet and sends it from inside the mouse hook, one at a time, with no coalescing, so the latency is structural. The [PowerToys issue tracker](https://github.com/microsoft/PowerToys) has a cluster of lag reports, and a community code analysis traces them to exactly this. Wi-Fi makes it more visible than Ethernet would. It's fine for ordinary work. I wouldn't game through it.
+
+<div className="py-4">
+  <DeskZoom view="mwb" />
+</div>
+
+A small note for when MWB isn't running: the keyboard can jump on its own. The AULA F75 pairs to three devices over Bluetooth, one slot per device — slot 3 is the ROG, slot 1 is the LOQ — so `Fn+3` or `Fn+1` lands the keys on that laptop a second later. Tap, don't hold: holding the chord a few seconds re-enters pairing mode and wipes the slot. The keyboard's 2.4 GHz dongle and the second mouse sit unused as spares.
+
+And a note for what the network can't carry: the webcam and headset are wired devices and still move by hand. The GW2485TC's USB-C carries picture and power only, with no USB hub to move with the screens — the one thing a KVM would add — so the webcam unplugs from one laptop and plugs into the other (the ROG has no camera of its own), and the headset follows over 3.5 mm into the combo jack, which carries the mic back too.
+
+---
+
+## The wrong turns
+
+That's the machine as of this writing. Getting there took one day, most of it finding out which ideas were wrong: an HDMI cable that quietly mirrors instead of chaining, a monitor menu too slow to switch from, and a mix-up over which serial belonged to which monitor.
+
+The shortlisted UGREEN was out of stock, which left time to try the free way first, with the cables already in the house. The first try holds the whole lesson: an HDMI cable from the LOQ into M1. Windows saw two screens where the design wanted three, with both monitors showing the same picture. The GW2485TC chains over DisplayPort only: on an HDMI input it mirrors its picture out of DP OUT instead of forwarding a second stream.
+
+<div className="py-4">
+  <DeskKvm variant="mirror" />
+</div>
+
+A few cable shuffles later, the LOQ was on M2's USB-C and the one DP cable in the house ran from M1's DP OUT into M2's DP IN: the wiring the desk still runs on, for the price of a cable I already owned.
+
+With the wiring settled, the remaining friction was the monitor's own menu. Switching inputs meant several presses through the OSD and a list to read. It worked, and it was slow, and on a desk that switches many times a day, slow adds up. The fix was in the same menu: under Custom, one of the monitor's physical keys can be re-bound, and setting it to Input with only USB-C and DisplayPort ticked turned it into a two-press toggle. Input Auto Switch went off on both at the same time. It reacts to a signal going away rather than one appearing, so a laptop falling asleep would have flipped the shared monitor on its own.
+
+<Image src="/bloq/monitors-as-kvm/osd-menu.svg" alt="Illustration of the monitor's on-screen menu. Under Custom, Rotation Key 1 is set to Input with only USB-C and DP ticked. Under System, Input Auto Switch is Off and DDC/CI is On." height="auto" className="aspect-[1000/470]" />
+
+The next step was getting the monitors to take commands from the laptops, and the lesson there took a while to notice: the two monitor serials in my notes were swapped. With both monitors the same model, targeting has to happen by serial number, and mine were backwards. The LOQ settled it. From that machine exactly one BenQ is visible, so the serial it reported had to be M2's.
+
+<div className="py-4">
+  <DeskZoom view="monitorPicker" />
+</div>
+
+With targeting sorted, a small batch script could flip M2 from either laptop, and the ghost screen turned up soon after.
+
+The last surprise was environmental: the two monitors had been tinting differently, because Windows' Night light is a per-machine setting and only the ROG had it on.
+
+## What's still open
+
+A second DisplayPort cable would make the chain bidirectional, so either laptop could hold both monitors at two presses per handover. A USB-C-to-DP cable into M1's spare input would let the LOQ reach that screen, with one press on M1 flipping both at once. The LOQ's ghost monitor is still open; mirroring the disable step on that side would fix it.
+
+<div className="py-4">
+  <DeskKvm variant="future" />
+</div>
+
+## The checklist
+
+The title's advice, itemized. Before buying a KVM, check:
+
+1. Does one monitor take two inputs?
+2. Does a DisplayPort chain reach the second screen?
+3. Do the laptops output video over USB-C?
+4. Do the monitors answer DDC/CI?
+5. Can the mouse and keyboard reach both machines, over Bluetooth slots or the network?
+
+This desk answered yes to all five. One DP cable and an evening of wrong turns later, it was the KVM.
+
+---
+
+## Should you trust the tools?
+
+Two kinds of software make this desk work, and both deserve the question.
+
+| Software | What it does | Touches the network? | The caveat |
+| --- | --- | --- | --- |
+| **ControlMyMonitor + MultiMonitorTool** | Writes DDC/CI codes to the monitor; flips Windows' displays on and off | No; nothing documented, none needed | Closed source and unsigned; you're trusting a two-decade vendor reputation |
+| **Mouse Without Borders** | Moves input, clipboard, and files between the two laptops | Yes; direct, key-paired, same subnet | Peer-channel encryption unconfirmed in the docs; the clipboard mirrors both ways |
+
+The NirSoft pair are single portable executables from a one-developer shop. Antivirus or SmartScreen may grumble on the first run, since other tools in the NirSoft catalogue are dual-use and AVs judge the family by them. They run per-user without admin, and neither has a published CVE, which I checked while writing this. Since they need no network, outbound firewall blocks on both exes cost nothing. If closed source ever bothers you, the DDC half can be replaced by a PowerShell script calling the Windows API directly. The display on/off half is the part with no script equivalent.
+
+[Mouse Without Borders](https://learn.microsoft.com/en-us/windows/powertoys/mouse-without-borders) is the one that felt alarming at first, because it moves input and clipboard between machines and I couldn't see where the traffic went. The machines connect directly to each other, paired with a security key, and you can watch the connections yourself:
+
+```powershell
+Get-NetTCPConnection -OwningProcess (Get-Process PowerToys.MouseWithoutBorders).Id
+```
+
+On this desk that prints TCP connections between the two laptops over the Wi-Fi, and nothing else. Everything you copy lands on both machines, which is worth thinking about if one of them is a work machine; the clipboard sharing can be toggled off. Files go across too, up to 100 MB per copy. Two settings worth turning on: "Same subnet only" and "Validate remote machine IP". Since the docs don't say whether the peer channel is encrypted, the subnet toggle matters. Leave "Use Service" off unless you need to control another machine's lock screen; Microsoft's own documentation flags it as an attack vector. Keep PowerToys updated. It carried a local privilege-escalation bug this year (CVE-2026-42902, fixed in v0.99.1).
+
+<Image src="/bloq/monitors-as-kvm/setup-model.webp" alt="An annotated illustration of the desk: L2, the Lenovo LOQ, on the left feeding M2 over USB-C; M1 and M2 on one arm with the DP chain between them and the webcam on top; L1, the ROG, on the right feeding M1 over USB-C with 60 W; the AULA F75 keyboard, the mice and the Razer headset on the desk mat." height="auto" className="aspect-[1280/714]" />
+
+> "The desk has already changed once while I was writing about it. I've stopped assuming it's finished, and I've started asking Pallavi before the expedition."
