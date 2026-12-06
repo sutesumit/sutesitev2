@@ -19,7 +19,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 0
+          fetch-depth: 2
 
       - name: Detect and notify new bloqs
         env:
@@ -92,9 +92,13 @@ jobs:
             exit 0
           fi
 
-          # Compare the whole push, not just its last commit. A new branch has an
-          # all-zero "before"; fall back to the parent commit then.
+          # Compare the whole push, not just its last commit. The shallow clone may
+          # not hold the push's "before" commit, so fetch that one commit. A new
+          # branch has an all-zero "before"; fall back to the parent commit then.
           BASE="$PUSH_BEFORE"
+          if [ -n "$BASE" ] && [ "$BASE" != "0000000000000000000000000000000000000000" ] && ! git cat-file -e "$BASE^{commit}" 2>/dev/null; then
+            git fetch --quiet --depth=1 origin "$BASE" || true
+          fi
           if [ -z "$BASE" ] || [ "$BASE" = "0000000000000000000000000000000000000000" ] || ! git cat-file -e "$BASE^{commit}" 2>/dev/null; then
             BASE="HEAD^"
           fi
