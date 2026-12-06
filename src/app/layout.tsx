@@ -5,6 +5,7 @@ import { ThemeProvider } from "next-themes";
 
 import Footer, { VisitorAnalytics } from "../components/layout/Footer";
 import Header from "../components/layout/Header";
+import SmoothScroll from "@/components/layout/SmoothScroll";
 import {
   DEFAULT_OG_IMAGE,
   SITE_AUTHOR,
@@ -14,6 +15,7 @@ import {
   SITE_URL,
 } from "@/config/metadata";
 import { buildPersonSchema, buildWebsiteSchema, renderJsonLd } from "@/lib/metadata/schema";
+import "lenis/dist/lenis.css";
 import "./globals.css";
 
 const robotoMono = Roboto_Mono({
@@ -106,11 +108,13 @@ export default function RootLayout({
       </head>
       <body className="font-roboto-mono dark:text-slate-300 overflow-y-scroll" suppressHydrationWarning>
         <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
-          <Header />
-          <VisitorAnalytics>
-            <main>{children}</main>
-            <Footer />
-          </VisitorAnalytics>
+          <SmoothScroll>
+            <Header />
+            <VisitorAnalytics>
+              <main>{children}</main>
+              <Footer />
+            </VisitorAnalytics>
+          </SmoothScroll>
         </ThemeProvider>
       </body>
     </html>
