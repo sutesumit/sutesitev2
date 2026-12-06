@@ -5,6 +5,12 @@ on:
     branches: [main]
     paths:
       - 'src/content/bloqs/**/index.mdx'
+  workflow_dispatch:
+    inputs:
+      bloq:
+        description: 'Path of a bloq to re-send, e.g. src/content/bloqs/2026/12/2026-12-05-monitors-as-kvm/index.mdx'
+        required: true
+        type: string
 
 jobs:
   notify:
@@ -13,12 +19,15 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 2
+          fetch-depth: 0
 
       - name: Detect and notify new bloqs
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           BROADCAST_URL: https://www.sumitsute.com/api/telegram/broadcast
+          EVENT_NAME: ${{ github.event_name }}
+          PUSH_BEFORE: ${{ github.event.before }}
+          MANUAL_BLOQ: ${{ inputs.bloq }}
         run: |
           set -euo pipefail
 
@@ -69,8 +78,30 @@ jobs:
             echo "Notification sent for: $TITLE"
           }
 
+          # Manual re-send of one bloq (e.g. a broadcast that was missed)
+          if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
+            case "$MANUAL_BLOQ" in
+              src/content/bloqs/*/index.mdx) ;;
+              *) echo "::error::Not a bloq path: $MANUAL_BLOQ"; exit 1 ;;
+            esac
+            if [ ! -f "$MANUAL_BLOQ" ]; then
+              echo "::error::No such bloq: $MANUAL_BLOQ"
+              exit 1
+            fi
+            send_notification "$MANUAL_BLOQ" "manual"
+            exit 0
+          fi
+
+          # Compare the whole push, not just its last commit. A new branch has an
+          # all-zero "before"; fall back to the parent commit then.
+          BASE="$PUSH_BEFORE"
+          if [ -z "$BASE" ] || [ "$BASE" = "0000000000000000000000000000000000000000" ] || ! git cat-file -e "$BASE^{commit}" 2>/dev/null; then
+            BASE="HEAD^"
+          fi
+          echo "Comparing $BASE..HEAD"
+
           # Process newly added files
-          NEW_BLOQS=$(git diff --name-only --diff-filter=A HEAD^ HEAD -- 'src/content/bloqs/**/index.mdx')
+          NEW_BLOQS=$(git diff --name-only --diff-filter=A "$BASE" HEAD -- 'src/content/bloqs/**/index.mdx')
 
           for bloq in $NEW_BLOQS; do
             DRAFT=$(grep '^draft:' "$bloq" | head -1 | sed 's/draft: *//')
@@ -82,11 +113,11 @@ jobs:
           done
 
           # Process modified files where draft changed from true to false
-          MODIFIED_BLOQS=$(git diff --name-only --diff-filter=M HEAD^ HEAD -- 'src/content/bloqs/**/index.mdx')
+          MODIFIED_BLOQS=$(git diff --name-only --diff-filter=M "$BASE" HEAD -- 'src/content/bloqs/**/index.mdx')
 
           for bloq in $MODIFIED_BLOQS; do
-            if git diff HEAD^ HEAD -- "$bloq" | grep -q '^-draft: *true' && \
-               git diff HEAD^ HEAD -- "$bloq" | grep -q '^+draft: *false'; then
+            if git diff "$BASE" HEAD -- "$bloq" | grep -q '^-draft: *true' && \
+               git diff "$BASE" HEAD -- "$bloq" | grep -q '^+draft: *false'; then
               send_notification "$bloq" "published"
             fi
           done
